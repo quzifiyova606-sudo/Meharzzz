@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script type="text/plain" id="adminPage"><!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Newpays.co – Admin</title>
+<meta name="robots" content="noindex,nofollow">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"><\/script>
+<style>
+
+:root{--ink:oklch(.24 0 0);--ink2:oklch(.48 0 0);--mut:oklch(.60 0 0);--blue:oklch(.66 .18 145);--blue2:oklch(.66 .18 145);--cyan:oklch(.62 .19 252);--gold:oklch(.65 .13 75);--sky:oklch(.95 .04 145);--line:oklch(.91 0 0);--ok:oklch(.57 .16 145);--ok2:oklch(.66 .18 145);--warn:oklch(.55 .12 75);--bad:oklch(.58 .24 27);--bg:oklch(1 0 0);--night:oklch(.24 0 0);--surface:oklch(1 0 0);--panel:oklch(.965 0 0);--on-primary:oklch(1 0 0);--danger-soft:oklch(.96 .025 27);--warning-soft:oklch(.97 .025 75);--grad:var(--blue);--shadow:0 2px 10px -4px oklch(0 0 0 / .12);--focus:0 0 0 3px oklch(.66 .18 145 / .18)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;letter-spacing:0!important}
+html{-webkit-text-size-adjust:100%}
+body{font-family:Roboto,Arial,system-ui,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;line-height:1.5;padding-bottom:36px;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit}
+button{cursor:pointer;transition:background .15s,border-color .15s}
+button:disabled{opacity:.55;cursor:not-allowed}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+h2{font-size:18px;font-weight:500;line-height:1.5;margin-bottom:14px}
+h2 small{display:block;font-size:13px;font-weight:400;color:var(--mut);margin-top:4px}
+label{display:block;font-size:16px;margin:10px 0 8px;color:var(--ink)}
+label small{font-size:13px;font-weight:400;color:var(--mut)}
+input,select{width:100%;border:1px solid var(--line);border-radius:8px;padding:13px 14px;font-size:17px;background:var(--surface);color:var(--ink);min-width:0;outline:none}
+input:focus,select:focus{border-color:var(--blue);box-shadow:var(--focus)}
+input::placeholder{color:var(--mut)}
+input[type=file]{font-size:14px;padding:12px}
+.go,.btn{display:block;width:100%;border:0;border-radius:8px;background:var(--blue);color:var(--on-primary);padding:16px;font-size:18px;font-weight:700;margin-top:16px}
+.go:hover,.btn:hover{background:var(--ok)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:20px;box-shadow:var(--shadow);margin-bottom:16px}
+.hide{display:none!important}
+.msg{margin-top:12px;font-size:14px;line-height:1.6;overflow-wrap:anywhere}
+.err{color:var(--bad)}.good{color:var(--ok)}
+.foot{font-size:13px;color:var(--mut);text-align:center;margin:20px 0 8px}
+.np-orb{display:none!important}.np-rev,.np-in{opacity:1!important;transform:none!important}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+.top{position:sticky;top:0;z-index:5;background:var(--surface);color:var(--ink);padding:16px 20px;display:flex;align-items:center;justify-content:space-between;gap:14px;border-top:6px solid var(--blue);border-bottom:1px solid var(--line)}
+.brand{font-size:21px;font-weight:700;line-height:1.3}.brand i{font-style:normal;color:var(--blue)}
+.top button{background:var(--surface);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:8px 14px;font-size:14px}
+.wrap{max-width:720px;margin:0 auto;padding:24px 18px}
+#loginCard{max-width:420px;margin:40px auto;border-top:5px solid var(--blue);padding:26px 22px}
+#loginCard h2{text-align:center;font-size:23px;margin-bottom:22px}#loginCard input{margin-bottom:12px}#loginCard .msg{text-align:center}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:22px}
+.stat{border:1px solid var(--line);border-top:4px solid var(--c,var(--blue));border-radius:8px;padding:14px 8px;text-align:center;background:var(--surface)}
+.stat b{display:block;font-size:30px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--c,var(--ink))}.stat span{font-size:13px;color:var(--mut)}
+.stat.p{--c:var(--warn)}.stat.a{--c:var(--ok)}.stat.r{--c:var(--bad)}
+.tabs{display:flex;border-bottom:1px solid var(--line);gap:4px;margin-bottom:20px}
+.tabs button{flex:1;border:0;border-bottom:3px solid transparent;background:var(--surface);color:var(--mut);padding:12px 5px;font-size:15px;white-space:nowrap}
+.tabs button.on{color:var(--ok);border-bottom-color:var(--blue);font-weight:700}
+#depView>select,#hisView>select{margin-bottom:12px}
+#setView>.card,#qrList>.card,#methodList>.card{border:0;border-radius:0;box-shadow:none;padding:0 0 24px;border-bottom:1px solid var(--line);margin-bottom:24px}
+#methodList select{margin-top:14px}
+.row,.hrow{border:1px solid var(--line);border-radius:8px;padding:16px;margin-bottom:12px;background:var(--surface)}
+.row .l{display:flex;align-items:center;justify-content:space-between;gap:10px}.row b{font-size:21px;font-weight:600}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:4px 8px;border-radius:4px;text-transform:uppercase;max-width:100%;overflow-wrap:anywhere}
+.pending{background:var(--warning-soft);color:var(--warn)}.approved{background:var(--sky);color:var(--ok)}.rejected{background:var(--danger-soft);color:var(--bad)}
+.meta{font-size:13px;color:var(--mut);line-height:1.8;margin-top:12px;overflow-wrap:anywhere}.meta em{font-style:normal;color:var(--ink)}
+.acts{display:flex;gap:8px;margin-top:16px}.acts button{flex:1;border:0;border-radius:8px;padding:11px 4px;font-size:14px;font-weight:600;color:var(--on-primary)}
+.acts .a{background:var(--blue)}.acts .r{background:var(--bad)}.acts .d{background:var(--ink2)}
+.qrrow{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:12px}
+.qrp{width:76px;height:76px;object-fit:contain;flex:none}.qrrow .t{flex:1;min-width:0;font-size:13px;color:var(--mut);overflow-wrap:anywhere}.qrrow .t b{display:block;font-size:18px;color:var(--ink)}
+.qrrow button{border:1px solid var(--bad);border-radius:8px;background:var(--surface);color:var(--bad);padding:8px 10px;font-size:13px}
+.hrow{display:flex;gap:12px}.hdot{flex:none;width:32px;height:32px;border-radius:4px;display:grid;place-items:center;background:var(--panel);color:var(--ink)}.hdot.approved{color:var(--ok);background:var(--sky)}.hdot.rejected{color:var(--bad);background:var(--danger-soft)}
+.hrow .t{font-size:13px;color:var(--mut);overflow-wrap:anywhere;min-width:0;line-height:1.8}.hrow .t b{color:var(--ink)}
+@media(max-width:380px){.wrap{padding:20px 12px}.top{padding:14px 12px}.brand{font-size:18px}.stats{gap:8px}.stat span{font-size:12px}.tabs button{font-size:14px}}
+
+</style>
+</head>
+<body>
+<div class="top"><div class="brand">Newpays<i>.co</i> Admin</div><button id="logout" class="hide">Logout</button></div>
+<div class="wrap">
+
+  <div class="card" id="loginCard">
+    <h2>Admin Login</h2>
+    <input id="email" type="email" placeholder="Email" autocomplete="username">
+    <input id="pass" type="password" placeholder="Password" autocomplete="current-password">
+    <button class="btn" id="loginBtn">Login</button>
+    <div class="msg" id="loginMsg" style="color:var(--bad)"></div>
+  </div>
+
+  <div id="panel" class="hide">
+    <div class="stats"><div class="stat p"><b id="cP">–</b><span>Pending</span></div><div class="stat a"><b id="cA">–</b><span>Approved</span></div><div class="stat r"><b id="cR">–</b><span>Rejected</span></div></div>
+    <div class="tabs">
+      <button id="tabDep" class="on">Deposits</button>
+      <button id="tabSet">QR Settings</button>
+      <button id="tabHis">History</button>
+    </div>
+
+    <div id="depView">
+      <select id="fStatus">
+        <option value="pending">Pending</option>
+        <option value="approved">Approved</option>
+        <option value="rejected">Rejected</option>
+        <option value="">All</option>
+      </select>
+      <select id="fMethod"><option value="">All methods</option></select>
+      <div id="list"></div>
+    </div>
+
+    <div id="hisView" class="hide">
+      <select id="hAction"><option value="">All actions</option><option value="approved">Approved</option><option value="rejected">Rejected</option><option value="deleted">Deleted</option></select>
+      <div id="hisList"></div>
+    </div>
+
+    <div id="setView" class="hide">
+      <div class="card">
+        <h2>Add QR for an amount</h2>
+        <label>Method</label>
+        <select id="qMethod"></select>
+        <label>Amount (PKR)</label>
+        <input id="qAmount" type="number" inputmode="numeric" placeholder="e.g. 500">
+        <label>QR image for this amount</label>
+        <input id="qFile" type="file" accept="image/*">
+        <button class="btn" id="qSave">Upload QR</button>
+        <div class="msg" id="qMsg"></div>
+      </div>
+      <div id="qrList"></div>
+      <div id="methodList"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+var SUPABASE_URL = 'https://utkhpdobtdlaqqfpntpo.supabase.co';
+var SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InV0a2hwZG9idGRsYXFxZnBudHBvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTE4NTQ1NzksImV4cCI6MjEwNzQzMDU3OX0.vcLTK6S4X2y-nB-UKDcATe6R0lCenCPqlPNdc9bIvFM';
+
+var sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+var METHODS = [];
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+
+async function boot(){
+  var s = await sb.auth.getSession();
+  if(s.data.session){await enter()}
+}
+
+$('loginBtn').onclick = async function(){
+  $('loginMsg').textContent = '';
+  var btn = this; btn.disabled = true; btn.textContent = 'Signing in...';
+  try{
+  var r = await sb.auth.signInWithPassword({email: $('email').value.trim(), password: $('pass').value});
+  if(r.error){$('loginMsg').textContent = /fetch|network/i.test(r.error.message||'') ? 'Network blocked. Open this page from your hosted link in Chrome.' : 'Wrong email or password'; return}
+  await enter();
+  }finally{btn.disabled = false; btn.textContent = 'Login'}
+};
+$('pass').addEventListener('keydown', function(e){if(e.key === 'Enter') $('loginBtn').click()});
+
+async function enter(){
+  var a = await sb.rpc('is_admin');
+  if(!a.data){await sb.auth.signOut(); $('loginMsg').textContent = 'This account is not an admin'; return}
+  $('loginCard').classList.add('hide');
+  $('panel').classList.remove('hide');
+  $('logout').classList.remove('hide');
+  await loadMethods();
+  loadDeposits();
+  loadQrList();
+}
+
+$('logout').onclick = async function(){await sb.auth.signOut(); location.reload()};
+
+function showTab(t){
+  [['tabDep','depView'],['tabSet','setView'],['tabHis','hisView']].forEach(function(p){
+    $(p[0]).classList.toggle('on', p[0] === t); $(p[1]).classList.toggle('hide', p[0] !== t);
+  });
+  if(t === 'tabHis') loadHistory();
+}
+$('tabDep').onclick = function(){showTab('tabDep')};
+$('tabSet').onclick = function(){showTab('tabSet')};
+$('tabHis').onclick = function(){showTab('tabHis')};
+$('hAction').onchange = loadHistory;
+$('fStatus').onchange = loadDeposits;
+$('fMethod').onchange = loadDeposits;
+
+async function loadMethods(){
+  var r = await sb.from('payment_methods').select('*').order('sort');
+  METHODS = r.data || [];
+  $('fMethod').innerHTML = '<option value="">All methods</option>' + METHODS.map(function(m){return '<option value="'+esc(m.name)+'">'+esc(m.name)+'</option>'}).join('');
+  $('qMethod').innerHTML = METHODS.map(function(m){return '<option value="'+esc(m.id)+'">'+esc(m.name)+'</option>'}).join('');
+  renderMethodList();
+}
+
+async function loadDeposits(){
+  var q = sb.from('deposits').select('*').order('created_at',{ascending:false}).limit(100);
+  if($('fStatus').value) q = q.eq('status', $('fStatus').value);
+  if($('fMethod').value) q = q.eq('method', $('fMethod').value);
+  var r = await q;
+  loadStats();
+  var box = $('list');
+  if(r.error){box.innerHTML = '<div class="card">Error loading</div>'; return}
+  if(!r.data.length){box.innerHTML = '<div class="card">No deposits here.</div>'; return}
+  box.innerHTML = r.data.map(function(d){
+    var del = '<button class="d" onclick="delDep(this,\''+esc(d.id)+'\')">Delete</button>';
+    var acts = d.status === 'pending'
+      ? '<div class="acts"><button class="a" onclick="act(this,\''+esc(d.id)+'\',\'approve\')">Approve</button><button class="r" onclick="act(this,\''+esc(d.id)+'\',\'reject\')">Reject</button>'+del+'</div>' : '<div class="acts">'+del+'</div>';
+    return '<div class="row"><div class="l"><b>PKR '+esc(d.amount)+'</b><span class="tag '+esc(d.status)+'">'+esc(d.status)+'</span></div>'
+      + '<div class="meta">Method: '+esc(d.method)+'<br>User: <em>'+esc(d.user_id)+'</em><br>TID: <em>'+esc(d.transaction_id)+'</em>'+'<br>'+new Date(d.created_at).toLocaleString()+'</div>'+acts+'</div>';
+  }).join('');
+}
+
+async function loadStats(){
+  ['pending','approved','rejected'].forEach(async function(s, i){
+    var r = await sb.from('deposits').select('id', {count:'exact', head:true}).eq('status', s);
+    $(['cP','cA','cR'][i]).textContent = r.error ? '–' : (r.count || 0);
+  });
+}
+
+async function act(btn, id, type){
+  if(!confirm(type === 'approve' ? 'Approve this deposit? Balance will be added.' : 'Reject this deposit?')) return;
+  btn.parentNode.querySelectorAll('button').forEach(function(b){b.disabled = true});
+  var r = await sb.rpc(type === 'approve' ? 'approve_deposit' : 'reject_deposit', {p_id: id});
+  if(r.error){btn.parentNode.querySelectorAll('button').forEach(function(b){b.disabled = false}); alert('Error: ' + r.error.message); return}
+  loadDeposits();
+}
+
+async function delDep(btn, id){
+  if(!confirm('Delete this deposit permanently? This will be saved in History.')) return;
+  btn.disabled = true;
+  var r = await sb.from('deposits').delete().eq('id', id).select('id');
+  if(r.error || !r.data || !r.data.length){btn.disabled = false; alert('Could not delete: ' + (r.error ? r.error.message : 'no permission (run the audit SQL)')); return}
+  loadDeposits();
+}
+
+/* ---------- Audit history ---------- */
+async function loadHistory(){
+  var box = $('hisList');
+  box.innerHTML = '<div class="card">Loading...</div>';
+  var q = sb.from('deposit_audit').select('*').order('created_at',{ascending:false}).limit(200);
+  if($('hAction').value) q = q.eq('action', $('hAction').value);
+  var r = await q;
+  if(r.error){box.innerHTML = '<div class="card">Could not load history. Make sure the audit SQL has been run.<br><small style="color:var(--mut)">'+esc(r.error.message)+'</small></div>'; return}
+  if(!r.data.length){box.innerHTML = '<div class="card">No actions recorded yet.</div>'; return}
+  var icon = {approved:'✓', rejected:'✕', deleted:'🗑'};
+  box.innerHTML = r.data.map(function(h){
+    return '<div class="hrow"><div class="hdot '+esc(h.action)+'">'+(icon[h.action]||'•')+'</div><div class="t">'
+      + '<b>'+esc(h.actor_email || h.actor_id || 'Unknown')+'</b> '+esc(h.action)+' <b>PKR '+esc(h.amount)+'</b><br>'
+      + 'Deposit #'+esc(h.deposit_id)+' · '+esc(h.method || '')+'<br>User: '+esc(h.user_id)+' · TID: '+esc(h.transaction_id)+'<br>'
+      + '<span class="tag '+(h.action === 'deleted' ? 'rejected' : esc(h.action))+'">'+new Date(h.created_at).toLocaleString()+'</span></div></div>';
+  }).join('');
+}
+
+/* ---------- Amount QR ---------- */
+$('qSave').onclick = async function(){
+  var msg = $('qMsg'); msg.style.color = 'var(--ink)';
+  var method = $('qMethod').value;
+  var amount = parseFloat($('qAmount').value);
+  if(!method){msg.style.color = 'var(--bad)'; msg.textContent = 'No method found'; return}
+  var f = $('qFile').files[0];
+  if(!amount || amount <= 0){msg.style.color = 'var(--bad)'; msg.textContent = 'Enter amount'; return}
+  if(!f){msg.style.color = 'var(--bad)'; msg.textContent = 'Choose QR image'; return}
+  this.disabled = true; msg.textContent = 'Uploading...';
+  var ext = (f.name.split('.').pop() || 'png').toLowerCase();
+  var path = method + '-' + amount + '-' + Date.now() + '.' + ext;
+  var up = await sb.storage.from('qr-codes').upload(path, f, {upsert:true, contentType: f.type});
+  if(up.error){this.disabled = false; msg.style.color = 'var(--bad)'; msg.textContent = 'Upload failed: ' + up.error.message; return}
+  var url = sb.storage.from('qr-codes').getPublicUrl(path).data.publicUrl;
+  var r = await sb.from('qr_codes').upsert({method_id: method, amount: amount, qr_url: url}, {onConflict: 'method_id,amount'});
+  this.disabled = false;
+  if(r.error){msg.style.color = 'var(--bad)'; msg.textContent = 'Error: ' + r.error.message; return}
+  msg.style.color = 'var(--ok)'; msg.textContent = 'Saved: PKR ' + amount;
+  $('qAmount').value = ''; $('qFile').value = '';
+  loadQrList();
+};
+
+async function loadQrList(){
+  var r = await sb.from('qr_codes').select('*').order('amount');
+  var box = $('qrList');
+  if(r.error){box.innerHTML = '<div class="card">Error loading QR list</div>'; return}
+  var data = r.data || [];
+  if(!data.length){box.innerHTML = '<div class="card">No QR added yet.</div>'; return}
+  var html = '<div class="card"><h2>Added QR codes</h2>';
+  METHODS.forEach(function(m){
+    var items = data.filter(function(q){return q.method_id === m.id});
+    if(!items.length) return;
+    html += '<label style="margin:8px 0 6px">'+esc(m.name)+'</label>';
+    items.forEach(function(q){
+      html += '<div class="qrrow"><img class="qrp" src="'+esc(q.qr_url)+'"><div class="t"><b>PKR '+esc(q.amount)+'</b>'+esc(m.name)+'</div><button onclick="delQr(\''+esc(q.id)+'\')">Delete</button></div>';
+    });
+  });
+  box.innerHTML = html + '</div>';
+}
+
+async function delQr(id){
+  if(!confirm('Delete this QR?')) return;
+  var r = await sb.from('qr_codes').delete().eq('id', id);
+  if(r.error){alert('Error: ' + r.error.message); return}
+  loadQrList();
+}
+
+/* ---------- Account details per method ---------- */
+function renderMethodList(){
+  $('methodList').innerHTML = METHODS.map(function(m){
+    return '<div class="card"><h2>'+esc(m.name)+' details</h2>'
+      + '<label>Logo</label>'
+      + '<div style="display:flex;align-items:center;gap:12px;margin-bottom:10px">'
+      + '<img id="lp_'+esc(m.id)+'" src="'+esc(m.logo_url||'')+'" style="width:44px;height:44px;object-fit:contain;border:1px solid var(--line);border-radius:8px;background:#fff;'+(m.logo_url?'':'display:none')+'">'
+      + '<input id="l_'+esc(m.id)+'" type="file" accept="image/*" style="flex:1">'
+      + '</div>'
+      + '<button class="btn" onclick="uploadLogo(\''+esc(m.id)+'\')" style="margin-top:0">Upload Logo</button>'
+      + '<div class="msg" id="lm_'+esc(m.id)+'"></div>'
+      + '<label>Account name</label><input id="n_'+esc(m.id)+'" value="'+esc(m.account_name||'')+'">'
+      + '<label>Account number</label><input id="a_'+esc(m.id)+'" value="'+esc(m.account_number||'')+'">'
+      + '<select id="s_'+esc(m.id)+'"><option value="true"'+(m.active?' selected':'')+'>Active</option><option value="false"'+(!m.active?' selected':'')+'>Hidden</option></select>'
+      + '<button class="btn" onclick="saveMethod(\''+esc(m.id)+'\')">Save</button><div class="msg" id="m_'+esc(m.id)+'"></div></div>';
+  }).join('');
+}
+
+async function uploadLogo(id){
+  var msg = $('lm_'+id); msg.style.color = 'var(--ink)';
+  var f = $('l_'+id).files[0];
+  if(!f){msg.style.color = 'var(--bad)'; msg.textContent = 'Choose an image'; return}
+  msg.textContent = 'Uploading...';
+  var ext = (f.name.split('.').pop() || 'png').toLowerCase();
+  var path = 'logo-' + id + '-' + Date.now() + '.' + ext;
+  var up = await sb.storage.from('qr-codes').upload(path, f, {upsert:true, contentType: f.type});
+  if(up.error){msg.style.color = 'var(--bad)'; msg.textContent = 'Upload failed: ' + up.error.message; return}
+  var url = sb.storage.from('qr-codes').getPublicUrl(path).data.publicUrl;
+  var r = await sb.from('payment_methods').update({logo_url: url}).eq('id', id);
+  if(r.error){msg.style.color = 'var(--bad)'; msg.textContent = 'Error: ' + r.error.message; return}
+  msg.style.color = 'var(--ok)'; msg.textContent = 'Logo saved';
+  $('l_'+id).value = '';
+  loadMethods();
+}
+
+async function saveMethod(id){
+  var msg = $('m_'+id); msg.style.color = 'var(--ink)'; msg.textContent = 'Saving...';
+  var upd = {account_name: $('n_'+id).value.trim(), account_number: $('a_'+id).value.trim(), active: $('s_'+id).value === 'true'};
+  var r = await sb.from('payment_methods').update(upd).eq('id', id);
+  if(r.error){msg.style.color = 'var(--bad)'; msg.textContent = 'Error: ' + r.error.message; return}
+  msg.style.color = 'var(--ok)'; msg.textContent = 'Saved';
+}
+
+setInterval(function(){
+  if(!$('panel').classList.contains('hide') && !$('depView').classList.contains('hide')) loadDeposits();
+}, 30000);
+boot();
+<\/script>
+</body>
+</html>
+</script>
+<script>
+(function(){
+  var p = new URLSearchParams(location.search);
+  if(p.has('admin') || location.hash === '#admin'){
+    var html = document.getElementById('adminPage').textContent.replace(/<\\\/script/g, '</' + 'script');
+    setTimeout(function(){ document.open(); document.write(html); document.close(); }, 0);
+  }
+})();
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Newpays.co – Deposit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<style>
+
+:root{--ink:oklch(.24 0 0);--ink2:oklch(.48 0 0);--mut:oklch(.60 0 0);--blue:oklch(.66 .18 145);--blue2:oklch(.66 .18 145);--cyan:oklch(.62 .19 252);--gold:oklch(.65 .13 75);--sky:oklch(.95 .04 145);--line:oklch(.91 0 0);--ok:oklch(.57 .16 145);--ok2:oklch(.66 .18 145);--warn:oklch(.55 .12 75);--bad:oklch(.58 .24 27);--bg:oklch(1 0 0);--night:oklch(.24 0 0);--surface:oklch(1 0 0);--panel:oklch(.965 0 0);--on-primary:oklch(1 0 0);--danger-soft:oklch(.96 .025 27);--warning-soft:oklch(.97 .025 75);--grad:var(--blue);--shadow:0 2px 10px -4px oklch(0 0 0 / .12);--focus:0 0 0 3px oklch(.66 .18 145 / .18)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;letter-spacing:0!important}
+html{-webkit-text-size-adjust:100%}
+body{font-family:Roboto,Arial,system-ui,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;line-height:1.5;padding-bottom:36px;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit}
+button{cursor:pointer;transition:background .15s,border-color .15s}
+button:disabled{opacity:.55;cursor:not-allowed}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+h2{font-size:18px;font-weight:500;line-height:1.5;margin-bottom:14px}
+h2 small{display:block;font-size:13px;font-weight:400;color:var(--mut);margin-top:4px}
+label{display:block;font-size:16px;margin:10px 0 8px;color:var(--ink)}
+label small{font-size:13px;font-weight:400;color:var(--mut)}
+input,select{width:100%;border:1px solid var(--line);border-radius:8px;padding:13px 14px;font-size:17px;background:var(--surface);color:var(--ink);min-width:0;outline:none}
+input:focus,select:focus{border-color:var(--blue);box-shadow:var(--focus)}
+input::placeholder{color:var(--mut)}
+input[type=file]{font-size:14px;padding:12px}
+.go,.btn{display:block;width:100%;border:0;border-radius:10px;background:var(--blue);color:var(--on-primary);padding:16px;font-size:18px;font-weight:700;margin-top:16px;box-shadow:0 5px 16px -4px oklch(.66 .18 145 / .5);transition:transform .15s,box-shadow .15s,background .15s}
+.go:hover,.btn:hover{background:var(--ok);box-shadow:0 7px 20px -4px oklch(.57 .16 145 / .55);transform:translateY(-1px)}
+.go:active,.btn:active{transform:translateY(0)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:20px;box-shadow:var(--shadow);margin-bottom:16px}
+.hide{display:none!important}
+.msg{margin-top:12px;font-size:14px;line-height:1.6;overflow-wrap:anywhere}
+.err{color:var(--bad)}.good{color:var(--ok)}
+.foot{font-size:13px;color:var(--mut);text-align:center;margin:20px 0 8px}
+.np-orb{display:none!important}.np-rev,.np-in{opacity:1!important;transform:none!important}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+.top{max-width:448px;margin:24px auto 0;border:1px solid var(--line);border-top:6px solid var(--blue);border-radius:8px;padding:18px 18px 20px;background:var(--surface);color:var(--ink);box-shadow:var(--shadow);text-align:center}
+.top .brand{font-size:29px;line-height:1.4;font-weight:700}.top .brand i{font-style:normal;color:var(--blue)}
+.top p{font-size:14px;color:var(--ok);margin-top:8px}.top p:before{content:'\1F512  '}
+.steps{display:flex;max-width:448px;margin:18px auto;gap:6px;padding:0 18px}.steps div{flex:1;height:4px;border-radius:4px;background:var(--line)}.steps div.on{background:var(--blue)}
+.wrap{max-width:484px;margin:0 auto;padding:0 18px}
+#stepAmount,#stepMethod,#formCard{border:0;box-shadow:none;border-radius:0;padding:0;margin:24px 0}
+.amts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.amts .foot{grid-column:1/-1}
+.a{border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:18px 8px;font-size:20px;font-weight:600;color:var(--ink)}.a.on{border-color:var(--blue);background:var(--sky);color:var(--ok)}
+.methods{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.m{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-height:130px;border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:12px 8px;color:var(--ink);text-align:center}
+.m.on{border-color:var(--blue);background:var(--sky)}.m .ic{width:48px;height:48px;display:grid;place-items:center;border-radius:12px;color:#fff;border:1px solid rgb(0 0 0 / .06);box-shadow:0 4px 10px -3px rgb(0 0 0 / .3)}.m .ic svg{width:24px;height:24px}.m .nm{font-size:17px;font-weight:600;overflow-wrap:anywhere}.m .s{font-size:12px;color:var(--mut)}
+.timer{display:flex;align-items:center;justify-content:center;gap:16px;border-radius:8px;background:var(--panel);color:var(--blue);padding:16px;margin:24px 0 12px}
+.timer b{font-size:38px;line-height:1.1;font-weight:400;min-width:110px;font-variant-numeric:tabular-nums}.timer div{font-size:12px;color:var(--mut);line-height:1.7}.timer.low{background:var(--danger-soft);color:var(--bad)}
+.bar{height:4px;background:var(--line);border-radius:4px;overflow:hidden;margin-bottom:18px}.bar i{display:block;height:100%;background:var(--blue);transition:width 1s linear}
+.qrbox{text-align:center}.paying{font-size:15px;color:var(--mut);margin-bottom:18px}.paying b{display:block;font-size:40px;color:var(--blue);font-weight:700;line-height:1.3;margin-top:4px}
+.payWith{display:inline-flex;align-items:center;gap:9px;margin:0 auto 16px;font-size:15px;font-weight:700;color:var(--ink)}
+.payWith .pwIc{width:32px;height:32px;flex:none;border-radius:8px;display:grid;place-items:center;color:#fff;border:1px solid rgb(0 0 0 / .06);box-shadow:0 2px 6px -2px rgb(0 0 0 / .25)}
+.payWith .pwIc img{width:20px;height:20px;object-fit:contain}.payWith .pwIc svg{width:18px;height:18px}
+.qrframe{display:inline-block;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);max-width:100%;box-shadow:var(--shadow)}.qrframe img{display:block;width:220px;max-width:100%;height:auto;aspect-ratio:1;object-fit:contain}
+.acc{text-align:left;margin-top:20px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;font-size:13px;color:var(--mut)}
+.accRow{padding:9px 0}.accRow+.accRow{border-top:1px dashed var(--line);margin-top:2px}
+.accLbl{display:block;font-size:12px;color:var(--mut);margin-bottom:3px}
+.acc b{display:block;color:var(--ink);font-size:19px;overflow-wrap:anywhere;font-weight:600}
+.accNumWrap{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.copy{border:1px solid var(--cyan);border-radius:8px;background:var(--surface);color:var(--cyan);font-size:13px;font-weight:600;padding:9px 14px;margin-top:0;transition:background .15s,color .15s}
+.copy:hover{background:var(--cyan);color:#fff}
+.exp{text-align:center;padding:20px}.exp p{color:var(--bad);font-size:15px;line-height:1.8}
+.done{text-align:center}.tick{width:64px;height:64px;border-radius:50%;margin:0 auto 18px;background:var(--blue);color:var(--on-primary);font-size:35px;line-height:64px}.done p{font-size:14px;color:var(--mut)}
+.receipt{text-align:left;background:var(--panel);border-radius:8px;padding:14px;margin-top:20px;font-size:13px;color:var(--mut);line-height:2;overflow-wrap:anywhere}.receipt b{float:right;color:var(--ink)}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--on-primary);border-radius:50%;animation:sp .7s linear infinite;margin-right:6px}@keyframes sp{to{transform:rotate(360deg)}}
+@media(max-width:484px){.top{margin:24px 18px 0}.steps{margin:18px 18px;padding:0}.methods{gap:10px}}
+
+</style>
+<style>
+
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="brand">Newpays<i>.co</i></div>
+  <p>Secure Deposit &nbsp;|&nbsp; محفوظ ڈپازٹ</p>
+</div>
+
+<div class="steps"><div class="on" id="s1"></div><div id="s2"></div><div id="s3"></div><div id="s4"></div></div>
+
+<div class="wrap">
+
+  <div class="card hide" id="noUser" style="text-align:center">
+    <h2>Open from website</h2>
+    <p style="font-size:14px;line-height:1.6">Please open this page using the Deposit button on the website.<br>براہ کرم ویب سائٹ کے Deposit بٹن سے کھولیں۔</p>
+  </div>
+
+  <div class="card" id="stepAmount">
+    <h2>Select amount <small>رقم منتخب کریں</small></h2>
+    <div class="amts" id="amts"><div class="foot">Loading...</div></div>
+  </div>
+
+  <div class="card hide" id="stepMethod">
+    <h2>Choose payment method <small>ادائیگی کا طریقہ چنیں</small></h2>
+    <div class="methods" id="methods"></div>
+  </div>
+
+  <div id="stepPay" class="hide">
+    <div class="timer" id="timer">
+      <b id="clock">05:00</b>
+      <div>Pay in 5 minutes. Fast!<br>5 منٹ میں ادائیگی کریں</div>
+    </div>
+
+    <div class="bar"><i id="barFill" style="width:100%"></i></div>
+
+    <div class="card">
+      <div class="qrbox">
+        <div class="payWith" id="payWith"></div>
+        <div class="paying">You are paying<b id="payAmt"></b></div>
+        <div class="qrframe" id="qrFrame"><img id="qrImg" alt="QR Code" onerror="this.closest('.qrframe').style.display='none'"></div>
+        <div class="acc" id="acc"></div>
+      </div>
+    </div>
+
+    <div class="card" id="formCard">
+      <h2>After payment <small>ادائیگی کے بعد</small></h2>
+      <label>Transaction ID <small>ٹرانزیکشن آئی ڈی</small></label>
+      <input id="tid" type="text" placeholder="Enter Transaction ID" autocomplete="off">
+      <button class="go" id="submitBtn">Submit Deposit</button>
+      <div class="msg" id="msg"></div>
+    </div>
+
+    <div class="card exp hide" id="expired">
+      <p>Time is up. Please start again.<br>وقت ختم ہو گیا۔</p>
+      <button class="go" onclick="location.reload()">Start Again</button>
+    </div>
+  </div>
+
+  <div class="card done hide" id="doneCard">
+    <div class="tick">&#10003;</div>
+    <h2>Request submitted</h2>
+    <p style="font-size:14px;line-height:1.6">Admin will approve it shortly and your balance will be added.<br>ایڈمن جلد منظور کرے گا۔</p>
+    <div class="receipt" id="receipt"></div>
+  </div>
+
+  <div class="foot">Newpays.co &middot; Pay fast, stay safe</div>
+</div>
+
+<script>
+var SUPABASE_URL = 'https://utkhpdobtdlaqqfpntpo.supabase.co';
+var SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InV0a2hwZG9idGRsYXFxZnBudHBvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTE4NTQ1NzksImV4cCI6MjEwNzQzMDU3OX0.vcLTK6S4X2y-nB-UKDcATe6R0lCenCPqlPNdc9bIvFM';
+
+var TOTAL = 5 * 60;
+var sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+var params = new URLSearchParams(location.search);
+var USER_ID = params.get('user_id') || '';
+var REQ_AMOUNT = Number(params.get('amount')) || 0;
+var REQ_ORDER = (params.get('order_id') || '').trim();
+var RETURN_URL = params.get('return_url') || '';
+var QR = [], amount = null, current = null, tick = null, left = TOTAL;
+
+function $(id){return document.getElementById(id)}
+function step(n){for(var i=1;i<=4;i++)$('s'+i).classList.toggle('on',i<=n)}
+var COLORS={jazzcash:'linear-gradient(135deg,#f59e0b,#ef4444)',easypaisa:'linear-gradient(135deg,#10b981,#059669)',bank:'linear-gradient(135deg,#3b82f6,#6366f1)'};
+function mColor(n){n=String(n||'').toLowerCase();for(var k in COLORS){if(n.indexOf(k)>=0)return COLORS[k]}return 'linear-gradient(135deg,#6d7bff,#22d3ee)'}
+function mIcon(n){
+  n=String(n||'').toLowerCase();
+  if(n.indexOf('bank')>=0) return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M4 21V10M20 21V10M2 10l10-7 10 7M6 21v-7M10 21v-7M14 21v-7M18 21v-7"/></svg>';
+  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="14" rx="3"/><path d="M16 6V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h1"/><circle cx="17.5" cy="13" r="1.6" fill="currentColor" stroke="none"/></svg>';
+}
+function fmt(a){return 'PKR ' + Number(a).toLocaleString('en-PK')}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+
+async function loadQR(){
+  if(!USER_ID || !REQ_AMOUNT || !REQ_ORDER || !RETURN_URL){$('stepAmount').classList.add('hide');$('noUser').classList.remove('hide');return}
+  var r = await sb.from('qr_codes').select('*, payment_methods(id,name,account_name,account_number,active,sort,logo_url)').order('amount');
+  var box = $('amts');
+  if(r.error){box.innerHTML='<div class="foot err">Could not load amounts.</div>';return}
+  QR = (r.data||[]).filter(function(q){return q.payment_methods && q.payment_methods.active});
+  var list = [];
+  QR.forEach(function(q){var a = Number(q.amount); if(list.indexOf(a) < 0) list.push(a)});
+  list.sort(function(a,b){return a-b});
+  if(!list.length){box.innerHTML='<div class="foot">No deposit options available right now.</div>';return}
+  box.innerHTML = '';
+  list.forEach(function(a){
+    var b = document.createElement('button');
+    b.className = 'a';
+    b.textContent = fmt(a); b.setAttribute('data-a', a);
+    b.onclick = function(){selectAmount(a, b)};
+    box.appendChild(b);
+  });
+
+  // amount already chosen on the website: hide the picker
+  $('stepAmount').classList.add('hide');
+  if(list.indexOf(REQ_AMOUNT) < 0){
+    $('stepAmount').classList.remove('hide');
+    box.innerHTML = '<div class="foot err">' + esc(fmt(REQ_AMOUNT)) + ' is not available right now. Please go back to the website and choose another amount.</div>';
+    return;
+  }
+
+  var saved = null;
+  try{saved = JSON.parse(localStorage.getItem('np_pay') || 'null')}catch(e){}
+  if(saved && saved.u === USER_ID && saved.o === REQ_ORDER && saved.e > Date.now() && Number(saved.a) === REQ_AMOUNT){
+    restore();           // resume the same unfinished payment
+    if(current) return;
+  }
+  clearSaved();
+  var btn = [].slice.call(box.querySelectorAll('.a')).filter(function(x){return Number(x.getAttribute('data-a')) === REQ_AMOUNT})[0];
+  if(btn) selectAmount(REQ_AMOUNT, btn);
+}
+
+function resetPay(){
+  clearInterval(tick);
+  $('msg').textContent = '';
+  clearSaved();
+  current = null;
+  $('stepPay').classList.add('hide');
+  $('doneCard').classList.add('hide');
+}
+
+function selectAmount(a, btn){
+  resetPay();
+  amount = a;
+  document.querySelectorAll('.a').forEach(function(x){x.classList.remove('on')});
+  btn.classList.add('on');
+  var box = $('methods'); box.innerHTML = '';
+  var opts = QR.filter(function(q){return Number(q.amount) === a});
+  opts.sort(function(x,y){return x.payment_methods.sort - y.payment_methods.sort});
+  opts.forEach(function(q){
+    var b = document.createElement('button');
+    b.className = 'm';
+    var nm = q.payment_methods.name || '';
+    var logo = q.payment_methods.logo_url;
+    var icHtml = logo
+      ? '<img src="'+esc(logo)+'" alt="" style="width:28px;height:28px;object-fit:contain" onerror="this.style.display=\'none\'">'
+      : mIcon(nm);
+    b.innerHTML = '<div class="ic" style="background:'+(logo?'#fff':mColor(nm))+'">'+icHtml+'</div><div class="nm">'+esc(nm)+'</div><span class="s">Tap to pay ›</span>';
+    b.setAttribute('data-q', q.id);
+    b.onclick = function(){selectMethod(q, b)};
+    box.appendChild(b);
+  });
+  step(2);
+  $('stepMethod').classList.remove('hide');
+  $('stepMethod').scrollIntoView({behavior:'smooth'});
+}
+
+function selectMethod(q, btn, end){
+  current = q;
+  var m = q.payment_methods;
+  document.querySelectorAll('.m').forEach(function(x){x.classList.remove('on')});
+  btn.classList.add('on');
+  $('stepPay').classList.remove('hide');
+  $('doneCard').classList.add('hide');
+  $('expired').classList.add('hide');
+  $('formCard').classList.remove('hide');
+  $('msg').textContent = '';
+  $('payAmt').textContent = fmt(amount);
+  var mLogo = m.logo_url;
+  var pwIc = mLogo
+    ? '<img src="'+esc(mLogo)+'" alt="" onerror="this.style.display=\'none\'">'
+    : mIcon(m.name || '');
+  $('payWith').innerHTML = '<div class="pwIc" style="background:'+(mLogo?'#fff':mColor(m.name||''))+'">'+pwIc+'</div><span>Pay with '+esc(m.name||'')+'</span>';
+  $('tid').value = '';
+  $('submitBtn').disabled = false;
+  step(3);
+
+  var img = $('qrImg');
+  $('qrFrame').style.display = q.qr_url ? 'inline-block' : 'none';
+  img.src = q.qr_url || '';
+
+  var h = '';
+  if(m.account_name) h += '<div class="accRow"><span class="accLbl">Account Name</span><b>' + esc(m.account_name) + '</b></div>';
+  if(m.account_number) h += '<div class="accRow"><span class="accLbl">Account Number</span><div class="accNumWrap"><b id="accNum">' + esc(m.account_number) + '</b><button class="copy" onclick="copyNum(this)">Copy Number</button></div></div>';
+  $('acc').innerHTML = h;
+  $('acc').style.display = h ? 'block' : 'none';
+
+  startTimer(end);
+  $('stepPay').scrollIntoView({behavior:'smooth'});
+}
+
+function copyNum(btn){
+  var t = $('accNum').textContent;
+  if(navigator.clipboard){navigator.clipboard.writeText(t)}
+  else{var i=document.createElement('input');i.value=t;document.body.appendChild(i);i.select();document.execCommand('copy');i.remove()}
+  btn.textContent = 'Copied ✓';
+  setTimeout(function(){btn.textContent = 'Copy Number'}, 1800);
+}
+
+var endAt = 0;
+
+function startTimer(end){
+  clearInterval(tick);
+  endAt = end || (Date.now() + TOTAL * 1000);
+  save();
+  paint();
+  tick = setInterval(paint, 1000);
+}
+
+function paint(){
+  left = Math.max(0, Math.ceil((endAt - Date.now()) / 1000));
+  var m = Math.floor(left/60), s = left % 60;
+  $('clock').textContent = (m<10?'0':'')+m+':'+(s<10?'0':'')+s;
+  $('timer').classList.toggle('low', left <= 60);
+  $('barFill').style.width = (left / TOTAL * 100) + '%';
+  if(left <= 0){clearInterval(tick); clearSaved(); expire()}
+}
+
+function save(){
+  try{localStorage.setItem('np_pay', JSON.stringify({u: USER_ID, o: REQ_ORDER, q: current.id, a: amount, e: endAt}))}catch(e){}
+}
+function clearSaved(){
+  try{localStorage.removeItem('np_pay')}catch(e){}
+}
+function restore(){
+  var st = null;
+  try{st = JSON.parse(localStorage.getItem('np_pay') || 'null')}catch(e){}
+  if(!st || st.u !== USER_ID || st.o !== REQ_ORDER || st.e <= Date.now()){clearSaved(); return}
+  var q = QR.filter(function(x){return x.id === st.q})[0];
+  if(!q){clearSaved(); return}
+  var ab = null;
+  document.querySelectorAll('.a').forEach(function(x){if(Number(x.getAttribute('data-a')) === Number(st.a)) ab = x});
+  if(!ab){clearSaved(); return}
+  selectAmount(Number(st.a), ab);
+  var mb = document.querySelector('.m[data-q="' + q.id + '"]');
+  if(mb){selectMethod(q, mb, st.e)}
+}
+
+function expire(){
+  $('qrFrame').style.display = 'none';
+  $('acc').style.display = 'none';
+  $('formCard').classList.add('hide');
+  $('expired').classList.remove('hide');
+  $('clock').textContent = '00:00';
+}
+
+$('submitBtn').onclick = async function(){
+  var msg = $('msg'); msg.className = 'msg';
+  var tid = $('tid').value.trim();
+  if(!current){return}
+  paint();
+  if(left <= 0){return}
+  if(tid.length < 6 || tid.length > 100){msg.className='msg err'; msg.textContent='Enter a valid Transaction ID'; return}
+  var btn = this;
+  btn.disabled = true; btn.innerHTML = '<span class="spin"></span>Verifying...';
+  var chk = await sb.rpc('tid_used', {p_tid: tid});
+  if(!chk.error && chk.data === true){
+    btn.disabled = false; btn.textContent = 'Submit Deposit';
+    msg.className = 'msg err'; msg.textContent = 'This Transaction ID was already used.';
+    return;
+  }
+  clearInterval(tick);
+  clearSaved();
+  var chan = current.payment_methods.name;
+  var back = RETURN_URL + (RETURN_URL.indexOf('?') < 0 ? '?' : '&') +
+    new URLSearchParams({order_id: REQ_ORDER, tid: tid, method: chan}).toString();
+  msg.className = 'msg good'; msg.textContent = 'Payment received. Returning to Newpays...';
+  window.location.href = back;
+};
+$('tid').addEventListener('keydown', function(e){if(e.key === 'Enter') $('submitBtn').click()});
+
+document.addEventListener('visibilitychange', function(){if(!document.hidden && current){paint()}});
+loadQR();
+</script>
+<script id="np-parallax">
+(function(){
+  var top=document.querySelector('.top');if(!top)return;
+  ['o1','o2','o3'].forEach(function(c){var d=document.createElement('span');d.className='np-orb '+c;top.insertBefore(d,top.firstChild)});
+  var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var brand=top.querySelector('.brand'),pill=top.querySelector('p'),orbs=top.querySelectorAll('.np-orb');
+  var y=0,ticking=false;
+  function frame(){ticking=false;var s=Math.min(window.scrollY,400);
+    if(brand)brand.style.transform='translate3d(0,'+(s*.35)+'px,0)';
+    if(pill)pill.style.transform='translate3d(0,'+(s*.22)+'px,0)';
+    brand&&(brand.style.opacity=1-s/320);
+    orbs.forEach(function(o,i){o.style.transform='translate3d(0,'+(s*(.15+i*.12))+'px,0)'});}
+  if(!reduce){addEventListener('scroll',function(){if(!ticking){ticking=true;requestAnimationFrame(frame)}},{passive:true});frame();}
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('np-in');io.unobserve(e.target)}})},{threshold:.08});
+    function watch(){document.querySelectorAll('.wrap .card:not(.np-seen), .timer:not(.np-seen), .secure:not(.np-seen)').forEach(function(el){el.classList.add('np-seen','np-rev');io.observe(el)})}
+    watch();new MutationObserver(watch).observe(document.querySelector('.wrap')||document.body,{childList:true,subtree:true});
+  }
+})();
+</script>
+</body>
+</html>
