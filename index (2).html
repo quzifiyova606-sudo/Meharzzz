@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jet Crash 3D (Demo)</title>
+<style>
+:root{color-scheme:dark;--bg:#0b0c0f;--card:#1b1c20;--pill:#101a33;--txt:#e8e9ec;--mut:#8b8d95;--g:#27a80f;--o:#e8920c;--r:#d62828;--inset:#0c0c0f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+#app{max-width:480px;margin:0 auto;padding:0 8px 24px}
+.top{display:flex;align-items:center;justify-content:space-between;padding:12px 4px}
+.back{font-size:26px;color:#fff;background:none;border:0}
+.bal{display:flex;align-items:center;gap:8px}
+.pill{display:flex;align-items:center;gap:8px;background:var(--pill);border:1px solid #223a73;border-radius:10px;padding:2px 14px 2px 2px;font-weight:600}
+.coin{width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffd34d,#e69a00);display:grid;place-items:center;color:#7a4a00;font-weight:800}
+.plus{width:34px;height:34px;border-radius:9px;border:1px solid #2a56c9;background:var(--pill);color:#4d8dff;font-size:22px}
+.av{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#4cc3ff,#6a5cff);border:2px solid #7fd3ff}
+.hist{display:flex;gap:8px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}
+.hist span{flex:none;background:#17181c;border-radius:16px;padding:6px 14px;font-weight:700;font-size:15px}
+.info{display:flex;justify-content:space-between;color:var(--mut);font-size:15px;padding:2px 4px 8px}
+#stageWrap{position:relative;border:1px solid #2b2c32;border-radius:26px;overflow:hidden;background:#0d0d10;aspect-ratio:700/395}
+#stage{position:absolute;inset:0}
+#stage canvas{width:100%;height:100%;display:block}
+.dotsL{position:absolute;left:26px;top:14px;display:flex;flex-direction:column;gap:30px}
+.dotsL i{width:7px;height:7px;border-radius:50%;background:#1b86e6}
+.dotsB{position:absolute;bottom:16px;left:90px;right:50px;display:flex;justify-content:space-between}
+.dotsB i{width:6px;height:6px;border-radius:50%;background:#fff}
+#mult{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(64px,19vw,92px);font-weight:800;pointer-events:none;text-shadow:0 2px 12px #0008}
+#sub{position:absolute;top:18%;width:100%;text-align:center;font-weight:800;font-size:20px;color:var(--r);pointer-events:none}
+.panel{background:var(--card);border-radius:14px;padding:14px 12px;margin-top:12px}
+.tabs{display:flex;width:70%;margin:0 auto 14px;background:#121317;border-radius:12px;padding:4px}
+.tabs span{flex:1;text-align:center;padding:9px;border-radius:9px;color:var(--mut);cursor:pointer}
+.tabs span.on{background:#2a2b31;color:#fff}
+.row{display:flex;gap:10px;align-items:stretch}
+.left{width:46%}
+.stepper{display:flex;align-items:center;justify-content:space-between;background:var(--inset);border-radius:30px;padding:8px 10px;font-size:22px;font-weight:700}
+.circ{width:34px;height:34px;border-radius:50%;border:2px solid #55575e;background:none;color:#aaa;font-size:20px;line-height:1}
+.chips{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+.chips button{background:#26272c;border:0;border-radius:18px;color:#aaa;padding:9px 0;font-size:18px}
+.bet{flex:1;border-radius:18px;border:2px solid #4fd62f;background:#22a60c;color:#fff;font-size:30px;font-weight:500;line-height:1.15}.v{width:100%;min-width:0;background:none;border:0;color:#fff;font-size:22px;font-weight:700;text-align:center;outline:none;font-family:inherit}
+.bet.cash{background:#e8920c;border-color:#ffc66b}
+.bet.cancel{background:#c42626;border-color:#ff8a8a}
+.bet small{display:block;font-size:14px;opacity:.9}
+.auto{display:none;align-items:center;justify-content:space-between;margin-top:12px;color:var(--mut);font-size:14px;gap:8px}
+.auto input[type=number]{width:80px;background:var(--inset);border:1px solid #333;border-radius:10px;color:#fff;padding:8px;font-size:16px}
+.auto label{display:flex;align-items:center;gap:6px}
+.btabs{display:flex;background:#16171b;border-radius:16px;padding:5px;margin-top:16px}
+.btabs span{flex:1;text-align:center;padding:9px;border-radius:12px;color:var(--mut);cursor:pointer}
+.btabs span.on{background:#2a2b31;color:#fff}
+.list{background:#131418;border-radius:12px;margin-top:8px;padding:6px 10px;font-size:14px;min-height:60px}
+.li{display:grid;grid-template-columns:1.2fr 1fr .7fr 1fr;padding:6px 0;border-bottom:1px solid #1f2026;color:#c7c8cd}
+.li.h{color:var(--mut)}
+.win{color:#4be04b}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#2a2b31;padding:10px 18px;border-radius:12px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9}
+</style></head><body>
+<div id="app">
+<div class="top"><button class="back">&#8249;</button>
+<div class="bal"><div class="pill"><div class="coin">$</div><span id="bal">Rs0.00</span></div><button class="plus" id="plus">+</button><div class="av"></div></div></div>
+<div class="hist" id="hist"></div>
+<div class="info"><span id="rid">Round ID: 20489103</span><span id="ping">Ping:2281ms</span></div>
+<div id="stageWrap"><div id="stage"></div><div class="dotsL"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="dotsB"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div id="sub"></div><div id="mult">1.00x</div></div>
+<div id="panels"></div>
+<div class="btabs" id="bt"><span class="on" data-k="all">All Bets</span><span data-k="my">My Bets</span><span data-k="top">Top</span></div>
+<div class="list" id="list"></div>
+</div>
+<div id="toast"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $=s=>document.querySelector(s),fmt=n=>n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+let bal=10000,phase='wait',tw=performance.now(),tf=0,m=1,crashAt=2,round=20489103,flyX=0,mine=[],others=[],tab='all';
+const WAIT=6000;
+function toast(t){const e=$('#toast');e.textContent=t;e.style.opacity=1;clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.opacity=0,1800)}
+function chip(v){const c=v<2?'#34b4ff':v<10?'#9b59ff':'#e44fb6';return `<span style="color:${c}">${v.toFixed(2)}x</span>`}
+let H=[8.48,1.30,1.74,1.24,2.13,1.5,3.2,1.12];
+function drawHist(){$('#hist').innerHTML=H.slice(0,12).map(chip).join('')}
+function setBal(){$('#bal').textContent='Rs'+fmt(bal)}
+$('#plus').onclick=()=>{bal+=10000;setBal();toast('Demo credits added (not real money)')};
+const bets=[200,500].map(a=>({amt:a,q:false,act:false,cashed:false,auto:false,at:2,ab:false,win:0}));
+const P=$('#panels');
+bets.forEach((b,i)=>{const d=document.createElement('div');d.className='panel';
+d.innerHTML=`<div class="tabs"><span class="on" data-t="b">Bet</span><span data-t="a">Auto</span></div>
+<div class="row"><div class="left"><div class="stepper"><button class="circ" data-d="-1">&minus;</button><input class="v" type="text" inputmode="decimal" value="${fmt(b.amt)}"><button class="circ" data-d="1">+</button></div>
+<div class="chips"><button>100</button><button>500</button><button>1,000</button><button>5,000</button></div></div><button class="bet"></button></div>
+<div class="auto"><label>Auto cash out <input type="number" step="0.1" min="1.1" value="2"> x</label><label><input type="checkbox"> Auto bet</label></div>`;
+P.appendChild(d);b.el=d;
+d.querySelectorAll('.tabs span').forEach(s=>s.onclick=()=>{d.querySelectorAll('.tabs span').forEach(x=>x.classList.toggle('on',x===s));b.auto=s.dataset.t==='a';d.querySelector('.auto').style.display=b.auto?'flex':'none'});
+const setAmt=v=>{if(b.q||b.act)return;b.amt=Math.max(10,v);d.querySelector('.v').value=fmt(b.amt)};
+d.querySelectorAll('.circ').forEach(c=>c.onclick=()=>setAmt(b.amt+100*c.dataset.d));
+d.querySelectorAll('.chips button').forEach(c=>c.onclick=()=>setAmt(parseInt(c.textContent.replace(',',''))));
+const v=d.querySelector('.v');v.onfocus=()=>v.select();v.oninput=()=>{if(b.q||b.act){v.value=fmt(b.amt);return}const n=parseFloat(v.value.replace(/,/g,''));b.amt=isNaN(n)?0:n};v.onblur=()=>{if(!b.q&&!b.act&&b.amt<10)b.amt=10;v.value=fmt(b.amt)};
+const ins=d.querySelectorAll('.auto input');ins[0].oninput=e=>b.at=Math.max(1.1,+e.target.value||2);ins[1].onchange=e=>b.ab=e.target.checked;
+d.querySelector('.bet').onclick=()=>{
+ if(phase==='fly'&&b.act&&!b.cashed){cash(b);return}
+ if(b.q){b.q=false;bal+=b.amt;setBal();return}
+ if(b.amt<10){toast('Minimum bet is 10');return}if(bal<b.amt){toast('Not enough balance. Tap + for demo credits');return}
+ bal-=b.amt;b.q=true;setBal()};
+});
+function cash(b){b.cashed=true;b.win=b.amt*m;bal+=b.win;setBal();mine.unshift({a:b.amt,x:m,w:b.win});toast('Won Rs'+fmt(b.win)+' at '+m.toFixed(2)+'x')}
+function upd(){bets.forEach(b=>{const e=b.el.querySelector('.bet');let c='bet',h;
+ if(phase==='fly'&&b.act&&!b.cashed){c+=' cash';h=`CASH OUT<br>${fmt(b.amt*m)} Rs.`}
+ else if(b.q){c+=' cancel';h=`CANCEL<br>${fmt(b.amt)} Rs.`}
+ else h=`BET<br>${fmt(b.amt)} Rs.`;
+ if(e.className!==c)e.className=c;if(e._h!==h){e.innerHTML=h;e._h=h}})}
+function mkOthers(){const n=14;others=[];for(let i=0;i<n;i++){others.push({u:Math.floor(Math.random()*9)+'***'+Math.floor(Math.random()*9),a:[50,100,200,500,1000,2000][Math.random()*6|0],at:+(1.1+Math.random()*Math.random()*6).toFixed(2)})}}
+function drawList(){const L=$('#list');let h='';
+ if(tab==='all'){h='<div class="li h"><span>User</span><span>Bet</span><span>X</span><span>Win</span></div>'+others.map(o=>{const w=phase!=='wait'&&o.at<=Math.min(m,crashAt)&&o.at<=crashAt;return `<div class="li"><span>${o.u}</span><span>${fmt(o.a)}</span><span>${w?o.at.toFixed(2):'-'}</span><span class="${w?'win':''}">${w?fmt(o.a*o.at):'-'}</span></div>`}).join('')}
+ else if(tab==='my'){h='<div class="li h"><span>Round</span><span>Bet</span><span>X</span><span>Win</span></div>'+(mine.length?mine.slice(0,15).map(r=>`<div class="li"><span>${r.id||'-'}</span><span>${fmt(r.a)}</span><span>${r.x?r.x.toFixed(2):'-'}</span><span class="${r.w?'win':''}">${r.w?fmt(r.w):'0.00'}</span></div>`).join(''):'<div style="padding:14px;color:#8b8d95">No bets yet</div>')}
+ else{h='<div class="li h"><span>Rank</span><span>Round</span><span>X</span><span></span></div>'+[...H].sort((a,b)=>b-a).slice(0,6).map((x,i)=>`<div class="li"><span>#${i+1}</span><span>Recent</span><span class="win">${x.toFixed(2)}</span><span></span></div>`).join('')}
+ L.innerHTML=h}
+$('#bt').querySelectorAll('span').forEach(s=>s.onclick=()=>{tab=s.dataset.k;$('#bt').querySelectorAll('span').forEach(x=>x.classList.toggle('on',x===s));drawList()});
+
+/* ---- THREE ---- */
+const st=$('#stage'),ren=new THREE.WebGLRenderer({antialias:true,alpha:true});ren.setPixelRatio(Math.min(devicePixelRatio,2));st.appendChild(ren.domElement);
+const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(45,1.77,.1,100);cam.position.set(0,0,6.6);
+sc.add(new THREE.AmbientLight(0xffffff,.7));const dl=new THREE.DirectionalLight(0xffffff,.9);dl.position.set(2,4,5);sc.add(dl);
+const world=new THREE.Group();world.rotation.set(.12,-.22,0);sc.add(world);
+const rays=new THREE.Group();rays.position.set(0,-.3,-2.5);world.add(rays);
+for(let i=0;i<14;i++){const g=new THREE.CircleGeometry(16,2,i*Math.PI/7,Math.PI/14);g.rotateZ(0);rays.add(new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0x1c2a3a,transparent:true,opacity:.35,side:2})))}
+const gc=document.createElement('canvas');gc.width=gc.height=128;const gx=gc.getContext('2d'),gg=gx.createRadialGradient(64,64,0,64,64,64);gg.addColorStop(0,'rgba(30,140,230,.85)');gg.addColorStop(1,'rgba(30,140,230,0)');gx.fillStyle=gg;gx.fillRect(0,0,128,128);
+const glow=new THREE.Mesh(new THREE.PlaneGeometry(7,5),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(gc),transparent:true,depthWrite:false}));glow.position.z=-2;world.add(glow);
+const N=90,X0=-4.1,Y0=-2.0,W=8.2,Hh=4.0;
+const fg=new THREE.BufferGeometry(),fp=new Float32Array(N*2*3);fg.setAttribute('position',new THREE.BufferAttribute(fp,3));
+const idx=[];for(let i=0;i<N-1;i++){const a=i*2,b=a+1,c=a+2,d=a+3;idx.push(a,b,c,b,d,c)}fg.setIndex(idx);
+world.add(new THREE.Mesh(fg,new THREE.MeshBasicMaterial({color:0x7a0d12,transparent:true,opacity:.8,side:2})));
+const lp=new Float32Array(N*3),lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.BufferAttribute(lp,3));
+const tube=new THREE.Line(lg,new THREE.LineBasicMaterial({color:0xff1a1a}));world.add(tube);
+const tube2=tube.clone();tube2.position.y+=.012;world.add(tube2);
+const plane=new THREE.Group(),red=new THREE.MeshPhongMaterial({color:0xe01b2f,shininess:60}),dk=new THREE.MeshPhongMaterial({color:0x7a0f1a});
+const fus=new THREE.Mesh(new THREE.CylinderGeometry(.12,.07,.9,16),red);fus.rotation.z=Math.PI/2;plane.add(fus);
+const nose=new THREE.Mesh(new THREE.SphereGeometry(.12,16,12),dk);nose.position.x=.45;plane.add(nose);
+[.14,-.1].forEach(y=>{const w=new THREE.Mesh(new THREE.BoxGeometry(.3,.03,1.5),red);w.position.set(.05,y,0);plane.add(w)});
+const tail=new THREE.Mesh(new THREE.BoxGeometry(.18,.3,.03),dk);tail.position.set(-.42,.15,0);plane.add(tail);
+const tw2=new THREE.Mesh(new THREE.BoxGeometry(.18,.03,.6),red);tw2.position.set(-.42,.02,0);plane.add(tw2);
+const prop=new THREE.Mesh(new THREE.BoxGeometry(.02,.7,.06),new THREE.MeshPhongMaterial({color:0x222222}));prop.position.x=.58;plane.add(prop);
+plane.scale.setScalar(.55);world.add(plane);
+function size(){const w=st.clientWidth,h=st.clientHeight;ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}addEventListener('resize',size);size();
+const mAt=t=>Math.exp(.08*t);
+function setPlane(x,y,ang){plane.position.set(x,y,0);plane.rotation.z=ang}
+function curve(t){const tmax=Math.max(5,t),mm=mAt(t),ymax=Math.max(2,mm*1.15);
+ let last,prev;for(let i=0;i<N;i++){const tt=t*i/(N-1),x=X0+(tt/tmax)*W*.9,y=Y0+((mAt(tt)-1)/(ymax-1))*Hh;
+ fp.set([x,y,0,x,Y0,0],i*6);lp.set([x,y,0],i*3);prev=last;last=[x,y]}
+ fg.attributes.position.needsUpdate=lg.attributes.position.needsUpdate=true;fg.computeBoundingSphere();lg.computeBoundingSphere();
+ const ang=prev?Math.atan2(last[1]-prev[1],last[0]-prev[0]):0;return{x:last[0],y:last[1],a:ang}}
+function flat(){for(let i=0;i<N;i++){fp.set([X0,Y0,0,X0,Y0,0],i*6);lp.set([X0,Y0,0],i*3)}fg.attributes.position.needsUpdate=lg.attributes.position.needsUpdate=true}
+flat();setPlane(X0,Y0+.1,.1);
+/* ---- game ---- */
+function startRound(){phase='wait';tw=performance.now();round++;$('#rid').textContent='Round ID: '+round;flat();flyX=0;m=1;mkOthers();
+ const r=Math.random();crashAt=Math.max(1,Math.min(200,Math.floor(96/(1-r))/100));
+ bets.forEach(b=>{b.act=false;if(b.ab&&!b.q&&bal>=b.amt){bal-=b.amt;b.q=true}});setBal()}
+function takeoff(){phase='fly';tf=performance.now();bets.forEach(b=>{if(b.q){b.q=false;b.act=true;b.cashed=false}else b.act=false})}
+function crash(){phase='crash';m=crashAt;H.unshift(+crashAt.toFixed(2));drawHist();
+ bets.forEach(b=>{if(b.act&&!b.cashed)mine.unshift({id:round,a:b.amt,x:0,w:0});else if(b.act&&b.cashed&&mine[0])mine[0].id=mine[0].id||round;b.act=false});setTimeout(startRound,3000)}
+let last=performance.now(),lt=0;
+function loop(now){requestAnimationFrame(loop);const dt=(now-last)/1000;last=now;
+ rays.rotation.z+=dt*.05;prop.rotation.x+=dt*40;
+ const mu=$('#mult'),sb=$('#sub');
+ if(phase==='wait'){const rem=Math.max(0,WAIT-(now-tw));mu.style.fontSize='';mu.innerHTML=`<span style="font-size:.3em;text-align:center;line-height:1.4">Waiting for next round<br>${Math.ceil(rem/1000)}s</span>`;sb.textContent='';setPlane(X0,Y0+.1,.1);if(rem<=0)takeoff()}
+ else if(phase==='fly'){const t=(now-tf)/1000;m=mAt(t);if(m>=crashAt){crash()}else{
+  mu.textContent=m.toFixed(2)+'x';mu.style.color='#fff';sb.textContent='';const c=curve(t);setPlane(c.x,c.y,c.a*.8);plane.rotation.x=Math.sin(t*3)*.08;
+  bets.forEach(b=>{if(b.act&&!b.cashed&&b.auto&&m>=b.at)cash(b)})}}
+ else{mu.textContent=crashAt.toFixed(2)+'x';mu.style.color='#ff4d4d';sb.textContent='FLEW AWAY!';plane.position.x+=dt*9;plane.position.y+=dt*2}
+ if(phase!=='crash')mu.style.color=mu.style.color||'#fff';if(phase==='wait')mu.style.color='#fff';
+ world.rotation.y=-.22+Math.sin(now/2500)*.04;
+ upd();if(now-lt>400){lt=now;drawList();$('#ping').textContent='Ping:'+(40+Math.random()*80|0)+'ms'}
+ ren.render(sc,cam)}
+drawHist();setBal();mkOthers();drawList();startRound();requestAnimationFrame(loop);
+</script></body></html>
