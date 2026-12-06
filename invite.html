@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>THBA Pay - Download</title>
+<style>
+  body{margin:0;font-family:Arial,sans-serif;background:#0f1218;color:#fff;display:flex;min-height:100vh;align-items:center;justify-content:center}
+  .card{background:#1a1f29;border-radius:16px;padding:28px;max-width:360px;width:88%;text-align:center}
+  .code{font-size:26px;letter-spacing:4px;font-weight:bold;background:#0f1218;border-radius:10px;padding:12px;margin:14px 0}
+  button{width:100%;padding:14px;border:0;border-radius:12px;background:#2bb673;color:#fff;font-size:17px;font-weight:bold}
+  small{color:#9aa3b2;display:block;margin-top:12px}
+</style>
+</head>
+<body>
+<div class="card">
+  <h2>THBA Pay</h2>
+  <div id="box" style="display:none">
+    <div>Your invitation code</div>
+    <div class="code" id="code"></div>
+  </div>
+  <button id="dl">Download App</button>
+  <small>Download ke baad app kholo. Invitation code khud lag jayega.</small>
+</div>
+<script>
+  // link: https://thbapay.shop/invite.html?c=ABC123
+  var APK = "/thbapay.apk"; // apni APK file ka asli path yahan likho
+  var m = location.search.match(/[?&]c=([A-Za-z0-9]{4,8})/);
+  var code = m ? m[1].toUpperCase() : "";
+  if (code) {
+    document.getElementById("box").style.display = "block";
+    document.getElementById("code").textContent = code;
+    try { localStorage.setItem("thba_invite", code); } catch (e) {}
+  }
+  document.getElementById("dl").onclick = function () {
+    var go = function () { window.location.href = APK; };
+    if (code && navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText("THBAPAY-INVITE:" + code).then(go, go);
+    } else {
+      go();
+    }
+  };
+</script>
+</body>
+</html>
